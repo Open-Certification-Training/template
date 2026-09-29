@@ -3,7 +3,10 @@
 This repository contains practice questions for the Open Training Certification Project. 
 
 Exam Name: Example
+
 Exam Version: Example v2026
+
+Project Status: In Development | Released | Archived  
 
 ## How to use 
 This repository is designed to be used with web or mobile app clients, such as: 
