@@ -203,7 +203,6 @@ The following fields are proposed for the content model and must be reconciled w
 | `domainId` | Identifies the exam domain. | Required |
 | `objectiveId` | Identifies the exam objective. | Required |
 | `topic` | Identifies the subject or topic. | Required |
-| `questionType` | Identifies the question format. | Required |
 | `questionText` | Stores the question wording. | Required |
 | `answerOptions` | Stores the available answer options. | Required for questions with answer choices |
 | `correctAnswers` | Identifies the correct answer option IDs. | Required for questions with defined correct answers |
