@@ -54,12 +54,14 @@ function spellcheck(root) {
 
 test("spelling accepts valid content and excludes dependencies, lockfiles, and Git internals", async (t) => {
   const root = await fixture(t);
-  await mkdir(path.join(root, "node_modules"));
   for (const file of [
     "package-lock.json",
+    ".github/quality/package-lock.json",
     "node_modules/example.txt",
+    ".github/quality/node_modules/example.txt",
     ".git/example.txt",
   ]) {
+    await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), misspelling);
   }
   const result = spellcheck(root);

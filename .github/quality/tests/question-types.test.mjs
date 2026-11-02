@@ -4,7 +4,7 @@ import test from "node:test";
 import Ajv2020 from "ajv/dist/2020.js";
 
 const schema = JSON.parse(
-  await readFile(new URL("../schema.json", import.meta.url), "utf8"),
+  await readFile(new URL("../../../schema.json", import.meta.url), "utf8"),
 );
 const validate = new Ajv2020({ allErrors: true }).compile(schema);
 const binaryQuestion = {
@@ -83,7 +83,7 @@ test("the published topic validates and demonstrates single-answer, multiselect,
   const example = JSON.parse(
     await readFile(
       new URL(
-        "../EXAM-VERSION/en/DOMAIN-ID-Domain-Name/OBJECTIVE-ID/topic.json",
+        "../../../EXAM-VERSION/en/DOMAIN-ID-Domain-Name/OBJECTIVE-ID/topic.json",
         import.meta.url,
       ),
       "utf8",

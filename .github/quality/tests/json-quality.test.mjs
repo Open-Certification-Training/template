@@ -7,10 +7,11 @@ import test from "node:test";
 import { checkRepository } from "../scripts/json-quality.mjs";
 
 const schema = await readFile(
-  new URL("../schema.json", import.meta.url),
+  new URL("../../../schema.json", import.meta.url),
   "utf8",
 );
 const questionFile = "Sample Exam/en/1-Domain/1-Objective/network devices.json";
+const configFile = ".github/quality/package.json";
 const validQuestion = {
   questionText: "Which options are network devices? Select all that apply.",
   answerOptions: ["Router", "Switch", "Spreadsheet"],
@@ -22,10 +23,11 @@ async function fixture(t, question = validQuestion) {
   t.after(() => rm(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet"], { cwd: root });
   await mkdir(path.join(root, path.dirname(questionFile)), { recursive: true });
+  await mkdir(path.join(root, path.dirname(configFile)), { recursive: true });
   await writeFile(path.join(root, "schema.json"), schema);
   await writeFile(path.join(root, ".gitignore"), "node_modules/\n");
   await writeFile(
-    path.join(root, "package.json"),
+    path.join(root, configFile),
     JSON.stringify({
       questionDirectories: ["Sample Exam"],
     }),
@@ -229,13 +231,10 @@ test("rejects invalid configuration and invalid schemas", async (t) => {
       error.startsWith("schema.json:"),
     ),
   );
-  await writeFile(
-    path.join(root, "package.json"),
-    '{"questionDirectories": []}',
-  );
+  await writeFile(path.join(root, configFile), '{"questionDirectories": []}');
   assert.ok(
     (await checkRepository(root, "validate")).errors.some((error) =>
-      error.startsWith("package.json:"),
+      error.startsWith(`${configFile}:`),
     ),
   );
 });
@@ -316,15 +315,31 @@ test("the CLI fails for invalid content and prints the offending file", async (t
   );
 });
 
-test("the validation CLI exits successfully for valid topic content", async (t) => {
-  const root = await fixture(t);
-  const script = new URL("../scripts/json-quality.mjs", import.meta.url);
-  const output = execFileSync(process.execPath, [script.pathname, "validate"], {
-    cwd: root,
-    encoding: "utf8",
+for (const directory of [".", ".github/quality"]) {
+  test(`the validation CLI checks the repository when run from ${directory}`, async (t) => {
+    const root = await fixture(t);
+    const script = new URL("../scripts/json-quality.mjs", import.meta.url);
+    const output = execFileSync(
+      process.execPath,
+      [script.pathname, "validate"],
+      {
+        cwd: path.join(root, directory),
+        encoding: "utf8",
+      },
+    );
+    assert.match(output, /JSON validate passed \(3 files\)/);
+    await writeFile(path.join(root, questionFile), "invalid JSON");
+    assert.throws(
+      () =>
+        execFileSync(process.execPath, [script.pathname, "validate"], {
+          cwd: path.join(root, directory),
+          stdio: "pipe",
+        }),
+      (error) =>
+        error.status === 1 && error.stderr.toString().includes(questionFile),
+    );
   });
-  assert.match(output, /JSON validate passed/);
-});
+}
 
 for (const [name, source] of [
   ["invalid JSON syntax", "[{}"],
@@ -351,21 +366,25 @@ for (const [name, source] of [
 
 test("the formatting CLI fails until the formatting fix is applied", async (t) => {
   const root = await fixture(t);
+  const cwd = path.join(root, ".github/quality");
   const script = new URL("../scripts/json-quality.mjs", import.meta.url);
   assert.throws(
     () =>
       execFileSync(process.execPath, [script.pathname, "check"], {
-        cwd: root,
+        cwd,
         stdio: "pipe",
       }),
     (error) =>
       error.status === 1 &&
-      error.stderr.toString().includes("npm run format:json"),
+      error.stderr
+        .toString()
+        .includes("npm --prefix .github/quality run format:json"),
   );
-  execFileSync(process.execPath, [script.pathname, "format"], { cwd: root });
+  execFileSync(process.execPath, [script.pathname, "format"], { cwd });
   const output = execFileSync(process.execPath, [script.pathname, "check"], {
-    cwd: root,
+    cwd,
     encoding: "utf8",
   });
   assert.match(output, /JSON check passed/);
+  assert.deepEqual((await checkRepository(root, "check")).errors, []);
 });

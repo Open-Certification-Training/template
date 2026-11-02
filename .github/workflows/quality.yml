@@ -28,12 +28,12 @@ jobs:
           node-version: "22"
       - uses: crate-ci/typos@8a48f81b6c64dcfea44b3633223084c4be58ac5f # v1.49.0
         with:
-          config: ./_typos.toml
+          config: ./.github/quality/_typos.toml
           isolated: true
       - name: Verify spelling detects errors
         env:
           TYPOS_BIN: ${{ runner.temp }}/typos
-        run: npm run test:spelling
+        run: npm --prefix .github/quality run test:spelling
 
   json:
     name: JSON validation
@@ -47,8 +47,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run validate:json
+          cache-dependency-path: .github/quality/package-lock.json
+      - run: npm --prefix .github/quality ci --ignore-scripts
+      - run: npm --prefix .github/quality run validate:json
 
   formatting:
     name: JSON formatting
@@ -62,8 +63,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run check:json
+          cache-dependency-path: .github/quality/package-lock.json
+      - run: npm --prefix .github/quality ci --ignore-scripts
+      - run: npm --prefix .github/quality run check:json
 
   tests:
     name: Validator tests
@@ -77,8 +79,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm test
+          cache-dependency-path: .github/quality/package-lock.json
+      - run: npm --prefix .github/quality ci --ignore-scripts
+      - run: npm --prefix .github/quality test
 
   quality-gate:
     name: Quality gate
@@ -96,4 +99,4 @@ jobs:
           JSON_RESULT: ${{ needs.json.result }}
           FORMATTING_RESULT: ${{ needs.formatting.result }}
           TESTS_RESULT: ${{ needs.tests.result }}
-        run: bash scripts/quality-gate.sh
+        run: bash .github/quality/scripts/quality-gate.sh

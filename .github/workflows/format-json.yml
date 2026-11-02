@@ -28,8 +28,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run format:json
+          cache-dependency-path: .github/quality/package-lock.json
+      - run: npm --prefix .github/quality ci --ignore-scripts
+      - run: npm --prefix .github/quality run format:json
       - name: Commit and push formatting changes
         id: commit
         env:
