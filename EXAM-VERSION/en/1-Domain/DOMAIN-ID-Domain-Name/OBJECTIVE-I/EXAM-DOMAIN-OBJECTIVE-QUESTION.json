@@ -1,4 +1,3 @@
-
 {
   "questionId": "EXAM-DOMAIN-OBJECTIVE-QUESTION",
   "examId": "EXAM-VERSION",
@@ -25,8 +24,6 @@
       "text": "Option 4"
     }
   ],
-  "correctAnswers": [
-    "a"
-  ],
+  "correctAnswers": ["a"],
   "difficulty": "medium"
 }
