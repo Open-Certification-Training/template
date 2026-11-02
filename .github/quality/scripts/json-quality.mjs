@@ -13,11 +13,12 @@ const formatOptions = {
   printWidth: 80,
   endOfLine: "lf",
 };
+const configFile = ".github/quality/package.json";
 
 export async function checkRepository(root, mode) {
   if (!["validate", "check", "format"].includes(mode)) {
     throw new Error(
-      "Usage: node scripts/json-quality.mjs <validate|check|format>",
+      "Usage: node .github/quality/scripts/json-quality.mjs <validate|check|format>",
     );
   }
 
@@ -61,7 +62,7 @@ export async function checkRepository(root, mode) {
 
   if (mode === "validate") {
     const schema = documents.get("schema.json");
-    const config = documents.get("package.json")?.data;
+    const config = documents.get(configFile)?.data;
     if (!schema) errors.push("schema.json: a valid topic schema is required");
     const directories = config?.questionDirectories;
     if (
@@ -75,7 +76,7 @@ export async function checkRepository(root, mode) {
       )
     ) {
       errors.push(
-        "package.json: questionDirectories must list top-level exam directories",
+        `${configFile}: questionDirectories must list top-level exam directories`,
       );
       return { errors, changed, count: documents.size };
     }
@@ -131,7 +132,10 @@ export async function checkRepository(root, mode) {
       if (formatted !== source) {
         changed.push(file);
         updates.push([file, formatted]);
-        if (mode === "check") errors.push(`${file}: run npm run format:json`);
+        if (mode === "check")
+          errors.push(
+            `${file}: run npm --prefix .github/quality run format:json`,
+          );
       }
     }
     // Leave all files untouched if any document has invalid JSON.
@@ -150,7 +154,11 @@ if (
 ) {
   try {
     const mode = process.argv[2];
-    const result = await checkRepository(process.cwd(), mode);
+    // npm runs scripts from the tooling directory; always check the entire repo.
+    const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+    }).trim();
+    const result = await checkRepository(root, mode);
     for (const error of result.errors) console.error(error);
     if (result.errors.length) {
       process.exitCode = 1;
