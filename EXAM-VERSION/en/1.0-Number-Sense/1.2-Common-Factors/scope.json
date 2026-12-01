@@ -1,0 +1,19 @@
+{
+  "objective": "1.2",
+  "topics": [
+    {
+      "id": "common-factors",
+      "title": "Common factors",
+      "outcomes": ["Identify the factors shared by two positive integers."]
+    },
+    {
+      "id": "greatest-common-factor",
+      "title": "Finding the greatest common factor",
+      "parents": ["Common factors"],
+      "terms": ["gcf"],
+      "outcomes": [
+        "Use the greatest common factor to divide two quantities into the largest possible number of identical groups with no remainder."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "example-math",
+  "provider": "Example",
+  "title": "Basic Mathematics",
+  "code": "EXAM-VERSION",
+  "language": "en",
+  "domains": [
+    {
+      "id": "1.0",
+      "title": "Number Sense",
+      "weight": 100,
+      "objectives": [
+        { "id": "1.1", "title": "Divisibility" },
+        { "id": "1.2", "title": "Common Factors" }
+      ]
+    }
+  ]
+}

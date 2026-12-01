@@ -79,13 +79,10 @@ for (const [name, changes] of [
   });
 }
 
-test("the published topic validates and demonstrates single-answer, multiselect, and true/false questions", async () => {
+test("the example topic validates and demonstrates single-answer, multiselect, and true/false questions", async () => {
   const example = JSON.parse(
     await readFile(
-      new URL(
-        "../../../EXAM-VERSION/en/DOMAIN-ID-Domain-Name/OBJECTIVE-ID/topic.json",
-        import.meta.url,
-      ),
+      new URL("./fixtures/question-types.json", import.meta.url),
       "utf8",
     ),
   );

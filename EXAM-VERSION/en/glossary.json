@@ -1,0 +1,10 @@
+{
+  "terms": [
+    {
+      "id": "gcf",
+      "name": "Greatest common factor",
+      "abbreviation": "GCF",
+      "description": "The largest positive integer that divides each of the given integers evenly."
+    }
+  ]
+}
